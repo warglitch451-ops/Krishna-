@@ -1,1130 +1,1380 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ForgeAI — AI Website Builder</title>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<title>ForgeAI 2.0 — Multi-File AI Website Builder</title>
+
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#08090d;color:#fff;font-family:Inter,Arial,sans-serif}
+body{overflow-x:hidden}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-
-header{
-height:64px;padding:0 20px;display:flex;align-items:center;
-justify-content:space-between;background:#0d0e13;
-border-bottom:1px solid #292b35;position:sticky;top:0;z-index:20
-}
-
+header{height:65px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:#101116;border-bottom:1px solid #292b35;position:sticky;top:0;z-index:20}
 .logo{font-size:23px;font-weight:900}
-.logo span{color:#8b5cf6}
-.badge{font-size:12px;color:#888}
-
-.wrap{max-width:1500px;margin:auto;padding:18px}
-
-.grid{
-display:grid;
-grid-template-columns:380px minmax(0,1fr);
-gap:18px
-}
-
-.panel{
-background:#111217;
-border:1px solid #292b35;
-border-radius:16px;
-padding:18px;
-min-width:0
-}
-
-h2{margin:0 0 14px;font-size:20px}
-
-label{
-display:block;
-margin:14px 0 7px;
-color:#aaa;
-font-size:12px;
-font-weight:700
-}
-
-input,textarea{
-width:100%;
-background:#181a21;
-color:#fff;
-border:1px solid #30323d;
-border-radius:10px;
-padding:12px;
-outline:0
-}
-
-input:focus,textarea:focus{border-color:#8b5cf6}
-
-textarea{
-height:230px;
-resize:vertical;
-line-height:1.5
-}
-
-.row{display:flex;gap:8px}
+.logo span{color:#9b70ff}
+.badge{font-size:11px;color:#aaa}
+.wrap{max-width:1550px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px}
+.panel{background:#111217;border:1px solid #292b35;border-radius:14px;padding:16px;min-width:0}
+h2{font-size:18px;margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:700;color:#aaa;margin:13px 0 7px}
+input,textarea{width:100%;background:#191b23;color:white;border:1px solid #343641;border-radius:9px;padding:12px;outline:0}
+input:focus,textarea:focus{border-color:#9365ff}
+textarea{height:230px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:7px}
 .row input{min-width:0}
-
-.btn{
-border:1px solid #343641;
-background:#22242d;
-color:#fff;
-border-radius:10px;
-padding:10px 12px;
-font-weight:700
-}
-
-.btn:hover{
-border-color:#8b5cf6;
-background:#292b36
-}
-
-.primary{
-width:100%;
-margin-top:14px;
-border:0;
-border-radius:10px;
-padding:14px;
-background:linear-gradient(135deg,#713cf2,#9b5cff);
-color:#fff;
-font-weight:800
-}
-
-.primary:disabled{opacity:.5;cursor:wait}
-
-.status{
-min-height:22px;
-margin-top:10px;
-font-size:12px;
-color:#aaa
-}
-
-.ok{color:#68dda0}
-.err{color:#ff7777}
-
-.actions{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:7px;
-margin-top:9px
-}
-
-.small{
-margin-top:12px;
-color:#777;
-font-size:11px;
-line-height:1.5
-}
-
-/* PREVIEW */
-
-.previewHead{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-margin-bottom:12px
-}
-
+.btn{border:1px solid #373945;background:#22242d;color:white;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700}
+.btn:hover{border-color:#966cff}
+.primary{width:100%;padding:14px;border:0;border-radius:9px;background:linear-gradient(135deg,#6936e9,#a16cff);color:white;font-weight:900;margin-top:14px}
+button:disabled{opacity:.5;cursor:wait}
+.small{font-size:11px;color:#85858f;line-height:1.6;margin-top:10px}
+.status{font-size:12px;min-height:22px;margin-top:10px;color:#aaa;overflow-wrap:anywhere}
+.ok{color:#6ee7a0}.err{color:#ff7777}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px}
+.previewHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .previewHead h2{margin:0}
-
-.previewActions{
-display:flex;
-gap:7px
-}
-
-.deviceTabs{
-display:flex;
-justify-content:center;
-gap:7px;
-margin-bottom:12px;
-padding:6px;
-background:#0b0c10;
-border:1px solid #292b35;
-border-radius:11px;
-}
-
-.device{
-border:1px solid transparent;
-background:transparent;
-color:#999;
-padding:9px 15px;
-border-radius:8px;
-font-size:12px;
-font-weight:800
-}
-
-.device:hover{color:#fff}
-
-.device.active{
-background:#713cf2;
-color:#fff;
-border-color:#713cf2
-}
-
-.previewArea{
-width:100%;
-min-height:720px;
-display:flex;
-justify-content:center;
-align-items:flex-start;
-overflow:auto;
-background:
-radial-gradient(circle at top,#242631,#08090d 70%);
-padding:15px;
-border-radius:12px;
-border:1px solid #30323d
-}
-
-.previewDevice{
-width:100%;
-height:690px;
-background:#fff;
-border-radius:7px;
-overflow:hidden;
-box-shadow:0 15px 50px rgba(0,0,0,.4);
-transition:width .3s ease
-}
-
-#preview{
-width:100%;
-height:100%;
-border:0;
-display:none;
-background:#fff
-}
-
-.empty{
-width:100%;
-height:690px;
-display:flex;
-align-items:center;
-justify-content:center;
-flex-direction:column;
-text-align:center;
-color:#777;
-padding:25px
-}
-
-.emptyIcon{font-size:48px;margin-bottom:10px}
+.previewActions{display:flex;gap:6px}
+.deviceTabs{display:flex;justify-content:center;gap:7px;margin-bottom:12px;padding:6px;background:#090a0e;border:1px solid #292b35;border-radius:10px}
+.device{border:0;background:transparent;color:#999;padding:9px 15px;border-radius:7px;font-size:12px}
+.device.active{background:#713cf2;color:white}
+.previewArea{width:100%;min-height:620px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:radial-gradient(circle at top,#252735,#08090d 75%);padding:12px;border-radius:10px;border:1px solid #30323d}
+.previewDevice{width:100%;height:610px;background:white;border-radius:6px;overflow:hidden;transition:width .3s}
+iframe{width:100%;height:100%;border:0;background:white}
+.empty{height:610px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#888;padding:20px}
 .empty b{font-size:19px;color:#ddd}
-.empty p{
-max-width:420px;
-font-size:13px;
-line-height:1.5
-}
-
-/* CODE */
-
-.code{margin-top:18px}
-
-.codeHead{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-flex-wrap:wrap
-}
-
-.fileTabs{
-display:flex;
-gap:6px;
-flex-wrap:wrap;
-margin-top:10px
-}
-
-.fileTab{
-border:1px solid #30323d;
-background:#181a21;
-color:#bbb;
-border-radius:8px;
-padding:7px 12px;
-font-size:12px;
-font-weight:700
-}
-
-.fileTab.active{
-background:#713cf2;
-border-color:#713cf2;
-color:#fff
-}
-
-pre{
-margin:12px 0 0;
-padding:14px;
-background:#08090d;
-border:1px solid #292b35;
-border-radius:10px;
-max-height:450px;
-overflow:auto;
-white-space:pre-wrap;
-word-break:break-word;
-color:#ddd;
-font:12px/1.5 monospace
-}
-
-/* FULLSCREEN */
-
-.modal{
-position:fixed;
-inset:0;
-background:#050507;
-z-index:100;
-display:none;
-flex-direction:column
-}
-
+.empty p{font-size:12px;line-height:1.6;max-width:350px}
+.code{margin-top:15px}
+.codeHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.codeHead h2{margin:0}
+.workspace{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;margin-top:14px}
+.fileTree{background:#090a0e;border:1px solid #292b35;border-radius:9px;padding:10px;min-height:300px}
+.fileTree h3{font-size:12px;color:#aaa;margin:3px 0 10px}
+.fileItem{display:block;width:100%;text-align:left;background:transparent;color:#aaa;border:0;padding:9px 7px;border-radius:6px;font-size:11px;overflow-wrap:anywhere}
+.fileItem.active{background:#292039;color:#c5a8ff}
+.fileItem:hover{background:#22202d}
+.fileEditor{min-width:0}
+pre{margin:0;padding:14px;background:#08090d;border:1px solid #292b35;border-radius:9px;height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#ddd;font:11px/1.6 monospace}
+.editorActions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.modal{position:fixed;inset:0;background:#050507;z-index:100;display:none;flex-direction:column}
 .modal.open{display:flex}
-
-.modalBar{
-height:60px;
-flex:none;
-padding:0 12px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-background:#0d0e13;
-border-bottom:1px solid #292b35
-}
-
-.modalBarActions{
-display:flex;
-gap:7px
-}
-
-.modal iframe{
-width:100%;
-flex:1;
-border:0;
-background:#fff
-}
-
-/* TOAST */
-
-.toast{
-position:fixed;
-left:50%;
-bottom:20px;
-transform:translate(-50%,20px);
-opacity:0;
-background:#181a21;
-border:1px solid #3a3c47;
-padding:11px 15px;
-border-radius:10px;
-z-index:200;
-transition:.2s;
-pointer-events:none;
-font-size:12px
-}
-
-.toast.show{
-opacity:1;
-transform:translate(-50%,0)
-}
-
-/* RESPONSIVE */
-
-@media(max-width:1000px){
-.grid{grid-template-columns:1fr}
-}
-
-@media(max-width:700px){
-.wrap{padding:10px}
-
-.panel{padding:14px}
-
+.modalBar{height:55px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#111217;flex:none}
+.modal iframe{flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#24242c;border:1px solid #444;padding:12px 17px;border-radius:10px;z-index:200;font-size:12px;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:950px){.grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+.wrap{padding:9px}.panel{padding:12px}
 .badge{display:none}
-
-.previewHead{
-flex-direction:column;
-align-items:stretch
+.previewHead{align-items:flex-start;flex-direction:column}
+.previewActions{width:100%}
+.previewActions button{flex:1}
+.previewArea{min-height:530px}
+.previewDevice{height:520px}
+.empty{height:520px}
+.workspace{grid-template-columns:1fr}
+.fileTree{min-height:100px;max-height:180px;overflow:auto}
 }
-
-.previewActions{
-display:grid;
-grid-template-columns:1fr 1fr
-}
-
-.previewArea{
-min-height:620px
-}
-
-.previewDevice{
-height:590px
-}
-
-.empty{
-height:590px
-}
-
-.deviceTabs{
-overflow-x:auto;
-justify-content:flex-start
-}
-
-.device{
-white-space:nowrap
-}
-}
-
-@media(max-width:500px){
+@media(max-width:450px){
 .row{flex-direction:column}
-
-.row .btn{width:100%}
-
-.actions{
-grid-template-columns:1fr 1fr
-}
-
-.actions .btn:last-child{
-grid-column:1/-1
-}
-
-.modalBar{
-font-size:11px
-}
-
-.modalBarActions .btn{
-padding:8px
-}
+.actions{grid-template-columns:1fr 1fr}
+.deviceTabs{overflow:auto;justify-content:flex-start}
+.device{white-space:nowrap}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">⚡ Forge<span>AI</span></div>
-<div class="badge">AI Website Generator • Multi-File ZIP</div>
+ <div class="logo">⚡ Forge<span>AI</span> 2.0</div>
+ <div class="badge">MULTI-FILE AI WEBSITE GENERATOR</div>
 </header>
 
 <main class="wrap">
+
 <div class="grid">
-<!-- LEFT PANEL -->
+
 <section class="panel">
+
 <h2>✨ Create Website</h2>
 
-<label>API Key</label>
+<label>Gemini API Key</label>
 <div class="row">
 <input id="apiKey" type="password" placeholder="Paste Gemini API key">
 <button class="btn" id="save">Save</button>
 </div>
-<div id="apiStatus" class="small">No saved key.</div>
+<div id="apiStatus" class="small">No saved API key.</div>
 
 <label>Describe your website</label>
-<textarea id="prompt" placeholder="Create a premium luxury kitchen remodeling website for a company in Dallas, Texas.
+<textarea id="prompt" placeholder="Create a premium luxury architecture website.
 
-Use black, ivory and gold.
+Business: Modern Living Architects
+Location: New York
+
+Design:
+Dark luxury theme, cinematic photography, gold accents.
 
 Include:
-Hero
-Services
+Home
 About
+Services
 Projects
+Gallery
 Testimonials
-Process
-FAQ
-Quote CTA
 Contact
-Footer
 
-Make it look like a $5,000+ professional agency website.
+Create realistic 3D effects, interactive elements, premium animations and responsive layouts.
 
-Make every button and interaction functional."></textarea>
+Make it look like a $10,000 professional agency website."></textarea>
 
-<button class="primary" id="generate">✨ Generate Website</button>
+<label>Website complexity</label>
+<select id="complexity" style="width:100%;padding:11px;background:#191b23;color:white;border:1px solid #343641;border-radius:9px">
+<option value="professional">Professional</option>
+<option value="premium">Premium 3D</option>
+<option value="advanced">Advanced multi-page</option>
+</select>
+
+<button class="primary" id="generate">✨ Generate Full Website</button>
+
 <div id="status" class="status"></div>
 
 <div class="actions">
-<button class="btn" id="copy">📋 Copy File</button>
-<button class="btn" id="download">📦 Download ZIP</button>
+<button class="btn" id="downloadZip">📦 Download ZIP</button>
 <button class="btn" id="regenerate">🔄 Regenerate</button>
+<button class="btn" id="copy">📋 Copy File</button>
+<button class="btn" id="downloadFile">💾 Download File</button>
 </div>
 
 <button class="btn" id="clear" style="width:100%;margin-top:8px">Remove API Key</button>
 
 <div class="small">
-Your API key is stored only in this browser.<br><br>
-Downloads as a structured multi-file folder with safe image fallbacks so images never show broken icons.
+ForgeAI generates separate HTML, CSS and JavaScript files. ZIP export includes the complete project.
+<br><br>
+For production, move your API key to a secure backend.
 </div>
+
 </section>
 
-<!-- RIGHT PANEL -->
 <section class="panel">
+
 <div class="previewHead">
-<h2>Live Preview</h2>
+<h2>Live Website Preview</h2>
 <div class="previewActions">
 <button class="btn" id="fullscreen">↗ Full Screen</button>
 <button class="btn" id="newtab">↗ New Tab</button>
 </div>
 </div>
 
-<!-- DEVICE SWITCHER -->
 <div class="deviceTabs">
 <button class="device active" data-width="100%">🖥 Desktop</button>
 <button class="device" data-width="768px">▣ Tablet</button>
 <button class="device" data-width="390px">📱 Mobile</button>
 </div>
 
-<!-- PREVIEW -->
 <div class="previewArea">
 <div class="previewDevice" id="previewDevice">
 <div class="empty" id="empty">
-<div class="emptyIcon">⚡</div>
-<b>Your AI website will appear here</b>
-<p>Describe your website and click <strong>Generate Website</strong>.</p>
+<div style="font-size:45px">⚡</div>
+<b>Your website will appear here</b>
+<p>Describe your project and generate a complete multi-file website.</p>
 </div>
-<iframe id="preview" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+<iframe id="preview" style="display:none" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
 </div>
 </div>
+
 </section>
 </div>
 
-<!-- GENERATED CODE -->
 <section class="panel code">
+
 <div class="codeHead">
-<h2>Generated Files</h2>
-<span id="count" class="small">0 characters</span>
+<h2>📁 Project Files</h2>
+<span id="count" class="small">0 files</span>
 </div>
 
-<div class="fileTabs" id="fileTabs">
-<button class="fileTab active" data-file="html">index.html</button>
-<button class="fileTab" data-file="css">css/styles.css</button>
-<button class="fileTab" data-file="js">js/main.js</button>
-<button class="fileTab" data-file="readme">README.md</button>
+<div class="workspace">
+
+<div class="fileTree">
+<h3>PROJECT EXPLORER</h3>
+<div id="fileList">
+<div class="small">Generated files will appear here.</div>
+</div>
 </div>
 
-<pre id="output">Your multi-file project code will appear here...</pre>
+<div class="fileEditor">
+<div class="editorActions">
+<button class="btn" id="previewPage">Preview Website</button>
+<button class="btn" id="copyFile">Copy</button>
+<button class="btn" id="downloadSelected">Download</button>
+</div>
+<div id="selectedName" class="small">No file selected</div>
+<pre id="output">Your generated source code will appear here...</pre>
+</div>
+
+</div>
 </section>
+
 </main>
 
-<!-- FULLSCREEN MODAL -->
 <div class="modal" id="modal">
 <div class="modalBar">
-<b>⚡ ForgeAI — Full Preview</b>
-<div class="modalBarActions">
-<button class="btn" id="modalTab">New Tab</button>
+<b>⚡ ForgeAI — Website Preview</b>
 <button class="btn" id="close">✕ Close</button>
 </div>
-</div>
-<iframe id="modalFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+<iframe id="modalFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin"></iframe>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
+
+<!-- ZIP LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <script>
 "use strict";
 
-/* =========================
-   CONFIG (KEPT UNCHANGED)
-========================= */
+/* ==========================
+CONFIGURATION
+========================== */
 
 const KEY = "forgeai_api_key";
-const MODEL = "gemini-3-flash-preview";
+const MODEL = "gemini-2.5-flash";
 
-let generatedFiles = {
-  html: "",
-  css: "",
-  js: "",
-  readme: ""
-};
-let activeFileTab = "html";
+let projectFiles = {};
+let selectedFile = "";
 let lastPrompt = "";
+let previewUrls = {};
 
-/* =========================
-   HELPERS
-========================= */
+/* ==========================
+HELPERS
+========================== */
 
 const $ = id => document.getElementById(id);
 
-function toast(message) {
-  const t = $("toast");
-  t.textContent = message;
-  t.classList.add("show");
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => {
-    t.classList.remove("show");
-  }, 2200);
+function toast(message){
+ const t = $("toast");
+ t.textContent = message;
+ t.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer = setTimeout(() => t.classList.remove("show"),2500);
 }
 
-function setStatus(message, type = "") {
-  const s = $("status");
-  s.textContent = message;
-  s.className = "status " + type;
+function setStatus(message,type=""){
+ $("status").textContent = message;
+ $("status").className = "status " + type;
 }
 
-/* =========================
-   API KEY (PERSISTED)
-========================= */
+function getKey(){
+ return $("apiKey").value.trim() || localStorage.getItem(KEY) || "";
+}
 
-function saveKey() {
-  const key = $("apiKey").value.trim();
-  if (!key) {
-    toast("Enter your Gemini API key.");
-    return;
-  }
-  localStorage.setItem(KEY, key);
-  $("apiStatus").textContent = "✅ API key saved.";
+/* ==========================
+API KEY MANAGEMENT
+========================== */
+
+function saveKey(){
+ const key = $("apiKey").value.trim();
+
+ if(!key){
+  toast("Enter your API key first.");
+  return;
+ }
+
+ try{
+  localStorage.setItem(KEY,key);
+  $("apiStatus").textContent = "✅ API key saved successfully.";
   toast("API key saved.");
+ }catch(e){
+  toast("Browser storage unavailable.");
+ }
 }
 
-function clearKey() {
-  localStorage.removeItem(KEY);
-  $("apiKey").value = "";
-  $("apiStatus").textContent = "API key removed.";
-  toast("API key removed.");
+function clearKey(){
+ localStorage.removeItem(KEY);
+ $("apiKey").value = "";
+ $("apiStatus").textContent = "API key removed.";
+ toast("API key removed.");
 }
 
-function getKey() {
-  return $("apiKey").value.trim() || localStorage.getItem(KEY) || "";
-}
-
-function loadKey() {
+function loadKey(){
+ try{
   const key = localStorage.getItem(KEY);
-  if (key) {
-    $("apiKey").value = key;
-    $("apiStatus").textContent = "✅ Saved API key loaded.";
+  if(key){
+   $("apiKey").value = key;
+   $("apiStatus").textContent = "✅ Saved API key loaded.";
   }
+ }catch(e){
+  $("apiStatus").textContent = "Browser storage unavailable.";
+ }
 }
 
-/* =========================
-   SAFE IMAGE FALLBACK & BUNDLING
-========================= */
+/* ==========================
+AI PROJECT INSTRUCTIONS
+========================== */
 
-function createFallbackDataUri(label = "Image", width = 1200, height = 800) {
-  const safeLabel = String(label || "Preview Visual").slice(0, 42).replace(/[<>&"]/g, "");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#14161f"/>
-        <stop offset="100%" stop-color="#252838"/>
-      </linearGradient>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#bg)"/>
-    <rect x="40" y="40" width="${width - 80}" height="${height - 80}" rx="20" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-opacity="0.45"/>
-    <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#e5e7eb" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="700">${safeLabel}</text>
-    <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Inter,Arial,sans-serif" font-size="20">assets/images/ placeholder • Drop your local photo here</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+function buildPrompt(user){
+
+const complexity = $("complexity").value;
+
+return `
+You are FORGE AI 2.0, an elite senior frontend engineer,
+creative director and professional website development agency.
+
+Your job is to generate a complete, professional,
+multi-file website project.
+
+USER REQUEST:
+${user}
+
+COMPLEXITY:
+${complexity}
+
+========================
+CRITICAL OUTPUT FORMAT
+========================
+
+Return ONLY valid JSON.
+
+Use exactly this structure:
+
+{
+ "project_name":"website-name",
+ "files":{
+  "index.html":"complete HTML code",
+  "about.html":"complete HTML code",
+  "css/style.css":"complete CSS code",
+  "js/script.js":"complete JavaScript code"
+ }
 }
 
-function buildImageGuardScript() {
-  return `
-<script>
-(function(){
-  function makePlaceholder(img){
-    const alt = img.getAttribute("alt") || "Visual";
-    const w = parseInt(img.getAttribute("width"), 10) || 1200;
-    const h = parseInt(img.getAttribute("height"), 10) || 800;
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#161822"/><stop offset="100%" stop-color="#2a2d3d"/></linearGradient></defs>' +
-      '<rect width="100%" height="100%" fill="url(#g)"/>' +
-      '<text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f3f4f6" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="700">' + alt.replace(/[<>&"]/g,"") + '</text>' +
-      '<text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#a1a1aa" font-family="Inter,Arial,sans-serif" font-size="18">Image asset slot</text></svg>';
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
-  document.addEventListener("DOMContentLoaded", function(){
-    document.querySelectorAll("img").forEach(function(img){
-      if(!img.getAttribute("src") || img.getAttribute("src").trim() === ""){
-        img.src = makePlaceholder(img);
-      }
-      img.addEventListener("error", function(){
-        if(img.dataset.forgeFallbackApplied) return;
-        img.dataset.forgeFallbackApplied = "1";
-        img.src = makePlaceholder(img);
-      }, { once: true });
-    });
-  });
-})();
-<\/script>`;
-}
+You may create additional HTML pages, CSS files,
+JavaScript files and SVG assets when needed.
 
-function buildStandalonePreviewHTML(files) {
-  let html = files.html || "";
+DO NOT put all code inside index.html.
 
-  // Ensure stylesheet link points cleanly or gets inlined for srcdoc preview
-  if (files.css) {
-    const styleTag = `<style>\n${files.css}\n</style>`;
-    if (/<link[^>]*href=["']\.?\/?css\/styles\.css["'][^>]*>/i.test(html)) {
-      html = html.replace(/<link[^>]*href=["']\.?\/?css\/styles\.css["'][^>]*>/i, styleTag);
-    } else if (/<\/head>/i.test(html)) {
-      html = html.replace(/<\/head>/i, `${styleTag}\n</head>`);
-    }
-  }
+DO NOT put CSS inside HTML style tags.
 
-  // Inline JS for srcdoc preview so local js/main.js works inside iframe
-  const guardScript = buildImageGuardScript();
-  const appScript = files.js ? `<script>\n${files.js}\n<\/script>` : "";
+DO NOT put JavaScript inside HTML script tags.
 
-  if (/<script[^>]*src=["']\.?\/?js\/main\.js["'][^>]*><\/script>/i.test(html)) {
-    html = html.replace(/<script[^>]*src=["']\.?\/?js\/main\.js["'][^>]*><\/script>/i, `${appScript}\n${guardScript}`);
-  } else if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `${appScript}\n${guardScript}\n</body>`);
-  }
+DO NOT return Markdown or code fences.
 
-  // Replace relative assets/images/... paths in preview with clean SVG data URIs so preview never has broken images
-  html = html.replace(/(src=["'])\.?\/?assets\/images\/([^"']+)(["'])/gi, (_, p1, fileName, p3) => {
-    const cleanName = fileName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-    return `${p1}${createFallbackDataUri(cleanName)}${p3}`;
-  });
+Every file must contain complete code.
 
-  return html;
-}
+========================
+PROJECT STRUCTURE
+========================
 
-/* =========================
-   PARSE MULTI-FILE AI OUTPUT
-========================= */
+Create a proper project structure.
 
-function extractImageList(html) {
-  const matches = [];
-  const regex = /<img[^>]*src=["']([^"']+)["'][^>]*>/gi;
-  let m;
-  while ((m = regex.exec(html)) !== null) {
-    const src = m[1].trim();
-    const altMatch = m[0].match(/alt=["']([^"']*)["']/i);
-    matches.push({
-      src,
-      alt: altMatch ? altMatch[1] : "Image asset"
-    });
-  }
-  return matches;
-}
+Example:
 
-function buildReadme(files, promptText) {
-  const imgs = extractImageList(files.html || "");
-  const imgLines = imgs.length
-    ? imgs.map((item, i) => `- \`${item.src}\` — ${item.alt} (slot #${i + 1})`).join("\n")
-    : "- No `<img>` tags detected.";
+index.html
+about.html
+services.html
+projects.html
+contact.html
 
-  return `# ForgeAI Website Project
+css/style.css
+css/responsive.css
 
-Generated from prompt:
-> ${promptText.replace(/\n+/g, " ")}
+js/script.js
+js/animations.js
 
-## Folder Structure
-- \`index.html\` — Main HTML structure linking \`css/styles.css\` and \`js/main.js\`
-- \`css/styles.css\` — Stylesheet
-- \`js/main.js\` — Interactive scripts and image fallback guard
-- \`assets/images/\` — Place your local image files here
+assets/logo.svg
+assets/illustration.svg
 
-## Image Assets Referenced
-${imgLines}
+Only create files that are actually needed.
 
-## Running Locally
-Serve the folder with any local static server (such as VS Code Live Server or \`npx serve\`) so relative paths load cleanly.
+Use relative file paths correctly.
+
+Every navigation link must point to an existing page
+or a real section.
+
+Every linked stylesheet and JavaScript file
+must actually exist in the returned files.
+
+========================
+DESIGN QUALITY
+========================
+
+Create a premium agency-quality website.
+
+Use:
+- Professional typography.
+- Beautiful spacing.
+- Premium colors.
+- Strong visual hierarchy.
+- Cinematic hero sections.
+- Modern grids.
+- High-quality cards.
+- Smooth transitions.
+- Professional responsive layouts.
+- Beautiful section backgrounds.
+- Modern navigation.
+- Excellent footer design.
+
+Do not make generic template-looking websites.
+
+The website should look custom-designed
+for the exact business and request.
+
+========================
+REALISTIC 3D DESIGN
+========================
+
+When appropriate, implement:
+
+- CSS perspective.
+- 3D card transforms.
+- Depth and layered shadows.
+- Floating elements.
+- Cinematic gradients.
+- Parallax effects.
+- 3D hover interactions.
+- Smooth scroll animations.
+- Animated background elements.
+- Realistic lighting effects.
+
+Use Three.js only when a real 3D scene
+materially improves the website.
+
+If using Three.js, use a reliable CDN
+and provide a graceful fallback.
+
+Do not use fake 3D effects everywhere.
+Keep the design elegant and professional.
+
+Respect prefers-reduced-motion.
+
+========================
+IMAGES - VERY IMPORTANT
+========================
+
+Never invent fake image URLs.
+
+Use reliable HTTPS image sources.
+
+Prefer known Unsplash image URLs
+from images.unsplash.com.
+
+Use appropriate images for the actual business.
+
+Do not use random image URLs.
+
+Add meaningful alt attributes.
+
+Add image loading="lazy" where appropriate.
+
+Every image must have an error fallback.
+
+If an image fails to load:
+- Hide the broken image.
+- Show a beautiful CSS gradient fallback.
+- Preserve the original layout.
+- Never display a broken image icon.
+
+Never let image failures break the page.
+
+Do not use empty image sources.
+
+========================
+FUNCTIONALITY
+========================
+
+Implement actual working functionality.
+
+- Responsive mobile navigation.
+- Working page navigation.
+- Functional buttons.
+- Functional contact forms.
+- Form validation.
+- Success messages.
+- FAQ accordion.
+- Functional tabs when included.
+- Functional modals when included.
+- Working sliders when included.
+- Scroll animations.
+- Working CTA links.
+
+Never create decorative dead buttons.
+
+Never use href="#"
+unless it is a genuine section link.
+
+Do not claim that a contact form sends email
+unless an actual backend service is connected.
+
+========================
+RESPONSIVENESS
+========================
+
+Support:
+
+Desktop
+Tablet
+Mobile
+
+Prevent horizontal overflow.
+
+Ensure images fit their containers.
+
+Make navigation work on mobile.
+
+Use suitable breakpoints.
+
+Make all interactive elements touch-friendly.
+
+========================
+CODE QUALITY
+========================
+
+Use semantic HTML5.
+
+Use separate CSS files.
+
+Use separate JavaScript files.
+
+Use vanilla JavaScript by default.
+
+Avoid unnecessary dependencies.
+
+Avoid duplicate IDs.
+
+Avoid broken file paths.
+
+Avoid undefined functions.
+
+Avoid unfinished sections.
+
+Avoid TODO comments.
+
+Avoid placeholder code.
+
+Do not write "continue".
+
+Do not omit code.
+
+========================
+FINAL INTERNAL CHECK
+========================
+
+Before returning JSON, verify:
+
+1. All requested pages exist.
+2. Every HTML page has a complete document.
+3. All CSS files are complete.
+4. All JavaScript files are complete.
+5. Every local file reference exists.
+6. Navigation links are correct.
+7. Image fallbacks exist.
+8. Mobile responsiveness is implemented.
+9. Buttons have working behavior.
+10. No unfinished code exists.
+11. JSON is valid.
+12. All filenames are unique.
+
+Return the complete JSON project now.
 `;
 }
 
-function parseMultiFileResponse(rawText, promptText) {
-  let text = String(rawText || "").trim();
-  text = text.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+/* ==========================
+PARSE AI RESPONSE
+========================== */
 
-  const jsonStart = text.indexOf("{");
-  const jsonEnd = text.lastIndexOf("}");
-  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
-    try {
-      const parsed = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
-      if (parsed && typeof parsed.html === "string" && parsed.html.trim()) {
-        let html = parsed.html.trim();
-        let css = typeof parsed.css === "string" ? parsed.css.trim() : "";
-        let js = typeof parsed.js === "string" ? parsed.js.trim() : "";
+function parseProject(raw){
 
-        // Fallback extraction if model put <style> or <script> inside html anyway
-        if (!css) {
-          const styleMatch = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-          if (styleMatch) css = styleMatch[1].trim();
-        }
-        html = html.replace(/<style[^>]*>[\s\S]*?<\/style>\s*/gi, "");
+ let text = String(raw || "").trim();
 
-        if (!js) {
-          const scriptMatch = html.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/i);
-          if (scriptMatch) js = scriptMatch[1].trim();
-        }
-        html = html.replace(/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>\s*/gi, "");
+ text = text.replace(/^```json\s*/i,"");
+ text = text.replace(/^```\s*/i,"");
+ text = text.replace(/\s*```$/i,"");
 
-        // Ensure head links css/styles.css and body includes js/main.js
-        if (!/css\/styles\.css/i.test(html)) {
-          html = html.replace(/<\/head>/i, '  <link rel="stylesheet" href="css/styles.css">\n</head>');
-        }
-        if (!/js\/main\.js/i.test(html)) {
-          html = html.replace(/<\/body>/i, '  <script src="js/main.js"></script>\n</body>');
-        }
+ const start = text.indexOf("{");
+ const end = text.lastIndexOf("}");
 
-        const files = { html, css, js, readme: "" };
-        files.readme = buildReadme(files, promptText);
-        return files;
-      }
-    } catch (e) {
-      console.warn("JSON parse fallback triggered:", e);
+ if(start === -1 || end === -1){
+  throw new Error("AI did not return valid project JSON.");
+ }
+
+ text = text.slice(start,end+1);
+
+ let data;
+
+ try{
+  data = JSON.parse(text);
+ }catch(e){
+  throw new Error("Invalid project JSON. Please regenerate.");
+ }
+
+ if(!data.files || typeof data.files !== "object"){
+  throw new Error("Project files are missing.");
+ }
+
+ const files = {};
+
+ for(const [name,content] of Object.entries(data.files)){
+
+  const path = name.replace(/\\/g,"/");
+
+  if(
+   path.startsWith("/") ||
+   path.split("/").includes("..") ||
+   path.includes(":") ||
+   typeof content !== "string" ||
+   !content.trim()
+  ){
+   continue;
+  }
+
+  files[path] = content;
+ }
+
+ if(!files["index.html"]){
+  throw new Error("index.html is missing.");
+ }
+
+ if(!files["css/style.css"]){
+  throw new Error("css/style.css is missing.");
+ }
+
+ if(!files["js/script.js"]){
+  throw new Error("js/script.js is missing.");
+ }
+
+ return files;
+}
+
+/* ==========================
+PROJECT VALIDATION
+========================== */
+
+function validateProject(files){
+
+ const errors = [];
+
+ for(const [name,content] of Object.entries(files)){
+
+  if(name.endsWith(".html")){
+
+   if(!/<!doctype html/i.test(content)){
+    errors.push(name + ": Missing DOCTYPE");
+   }
+
+   if(!/<html[\s>]/i.test(content)){
+    errors.push(name + ": Missing HTML element");
+   }
+
+   if(!/<body[\s>]/i.test(content)){
+    errors.push(name + ": Missing body");
+   }
+
+  }
+
+  if(name.endsWith(".css")){
+
+   let opens = (content.match(/{/g)||[]).length;
+   let closes = (content.match(/}/g)||[]).length;
+
+   if(opens !== closes){
+    errors.push(name + ": CSS braces mismatch");
+   }
+
+  }
+
+  if(name.endsWith(".js")){
+
+   if(content.includes("TODO")){
+    errors.push(name + ": Unfinished TODO code");
+   }
+
+  }
+ }
+
+ return errors;
+}
+
+/* ==========================
+GENERATE WEBSITE
+========================== */
+
+async function generate(){
+
+ const key = getKey();
+ const prompt = $("prompt").value.trim();
+
+ if(!key){
+  toast("Enter and save your Gemini API key.");
+  return;
+ }
+
+ if(!prompt){
+  toast("Describe your website first.");
+  return;
+ }
+
+ lastPrompt = prompt;
+
+ const btn = $("generate");
+ btn.disabled = true;
+ btn.textContent = "🤖 Building Project...";
+
+ setStatus("AI is designing your multi-file website...");
+
+ try{
+
+  const url =
+   "https://generativelanguage.googleapis.com/v1beta/models/"
+   + MODEL
+   + ":generateContent?key="
+   + encodeURIComponent(key);
+
+  const response = await fetch(url,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    contents:[{
+     parts:[{
+      text:buildPrompt(prompt)
+     }]
+    }],
+    generationConfig:{
+     temperature:0.45,
+     responseMimeType:"application/json"
     }
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(
+    data?.error?.message || "Gemini API request failed."
+   );
   }
 
-  // Fallback if model returned raw HTML despite JSON instruction
-  let fallbackHtml = text;
-  const doctypeIdx = fallbackHtml.toLowerCase().indexOf("<!doctype html>");
-  if (doctypeIdx > 0) fallbackHtml = fallbackHtml.slice(doctypeIdx);
-  const endHtmlIdx = fallbackHtml.toLowerCase().lastIndexOf("</html>");
-  if (endHtmlIdx !== -1) fallbackHtml = fallbackHtml.slice(0, endHtmlIdx + 7);
+  const raw = data?.candidates?.[0]?.content?.parts
+   ?.map(part=>part.text || "")
+   .join("\n");
 
-  let css = "";
-  const styleMatch = fallbackHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-  if (styleMatch) css = styleMatch[1].trim();
-  fallbackHtml = fallbackHtml.replace(/<style[^>]*>[\s\S]*?<\/style>\s*/gi, "");
-
-  let js = "";
-  const scriptMatch = fallbackHtml.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/i);
-  if (scriptMatch) js = scriptMatch[1].trim();
-  fallbackHtml = fallbackHtml.replace(/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>\s*/gi, "");
-
-  if (!/css\/styles\.css/i.test(fallbackHtml)) {
-    fallbackHtml = fallbackHtml.replace(/<\/head>/i, '  <link rel="stylesheet" href="css/styles.css">\n</head>');
-  }
-  if (!/js\/main\.js/i.test(fallbackHtml)) {
-    fallbackHtml = fallbackHtml.replace(/<\/body>/i, '  <script src="js/main.js"></script>\n</body>');
+  if(!raw){
+   throw new Error("Gemini returned an empty project.");
   }
 
-  const files = { html: fallbackHtml.trim(), css, js, readme: "" };
-  files.readme = buildReadme(files, promptText);
-  return files;
+  setStatus("Checking project files...");
+
+  let files = parseProject(raw);
+  let errors = validateProject(files);
+
+  // One automatic repair attempt for basic validation errors.
+  if(errors.length){
+
+   setStatus("Repairing detected code issues...");
+
+   files = await repairProject(key,files,errors);
+   errors = validateProject(files);
+
+  }
+
+  projectFiles = files;
+
+  renderFileList();
+
+  selectedFile = "index.html";
+  showFile(selectedFile);
+
+  await showWebsite();
+
+  setStatus(
+   "✅ Project generated: "+Object.keys(files).length+" files.",
+   "ok"
+  );
+
+  toast("Complete multi-file website ready!");
+
+ }catch(error){
+
+  console.error(error);
+  setStatus("❌ "+error.message,"err");
+  toast("Generation failed.");
+
+ }finally{
+
+  btn.disabled = false;
+  btn.textContent = "✨ Generate Full Website";
+
+ }
 }
 
-/* =========================
-   PREVIEW & CODE VIEWER
-========================= */
+/* ==========================
+AUTOMATIC REPAIR
+========================== */
 
-function renderActiveCodeTab() {
-  const content = generatedFiles[activeFileTab] || "";
-  $("output").textContent = content || `No ${activeFileTab} content generated yet.`;
-  const totalChars =
-    (generatedFiles.html || "").length +
-    (generatedFiles.css || "").length +
-    (generatedFiles.js || "").length +
-    (generatedFiles.readme || "").length;
-  $("count").textContent = `${totalChars.toLocaleString()} characters total`;
-}
+async function repairProject(key,files,errors){
 
-function showProject(files) {
-  generatedFiles = files;
-  renderActiveCodeTab();
+ const url =
+  "https://generativelanguage.googleapis.com/v1beta/models/"
+  +MODEL+
+  ":generateContent?key="+encodeURIComponent(key);
 
-  const previewHtml = buildStandalonePreviewHTML(files);
-  $("empty").style.display = "none";
-  $("preview").style.display = "block";
-  $("preview").srcdoc = previewHtml;
-}
+ const response = await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   contents:[{
+    parts:[{
+     text:`
+You are a senior website code repair engineer.
 
-/* =========================
-   AI SYSTEM PROMPT (MULTI-FILE)
-========================= */
+Repair the following project.
 
-function buildPrompt(user) {
-  return `You are ForgeAI, an elite AI website designer and senior frontend developer.
+VALIDATION ERRORS:
+${errors.join("\n")}
 
-Create a complete multi-file premium website based on this request:
+PROJECT FILES:
+${JSON.stringify(files)}
 
-${user}
-
-CRITICAL OUTPUT FORMAT:
-Return ONLY a valid JSON object (no Markdown fences, no commentary before or after) with this exact shape:
+Return ONLY valid JSON in this exact format:
 {
-  "html": "complete <!DOCTYPE html> document linking css/styles.css and js/main.js",
-  "css": "complete stylesheet for css/styles.css",
-  "js": "complete vanilla JavaScript for js/main.js"
+ "files":{
+  "index.html":"complete code",
+  "css/style.css":"complete code",
+  "js/script.js":"complete code"
+ }
 }
 
-IMAGE & ASSET RULES (PREVENT BROKEN IMAGES):
-- Every <img> tag MUST use a clean relative path under "assets/images/" (for example: "assets/images/hero.jpg", "assets/images/service-1.jpg", "assets/images/project-1.jpg") and include a descriptive alt attribute.
-- Do NOT invent external image URLs that may 404 or block hotlinking.
-- Keep all CSS inside "css" and all JavaScript inside "js" (do not put large inline <style> or inline <script> blocks inside "html").
+Include ALL original files.
+Do not remove existing functionality.
+Fix the errors.
+Return complete code, not snippets.
+`
+    }]
+   }],
+   generationConfig:{
+    temperature:0.2,
+    responseMimeType:"application/json"
+   }
+  })
+ });
 
-DESIGN QUALITY:
-- Visually impressive, modern, premium website with strong typography, spacing, hierarchy, responsive layouts, subtle animations, and hover effects.
-- Prevent horizontal scrolling across Desktop, Tablet, and Mobile.
+ const data = await response.json();
 
-FUNCTIONALITY:
-- Every button, navigation link, mobile menu toggle, FAQ accordion, modal, slider, tab, and form must work with vanilla JavaScript in js/main.js.
-- Forms must validate and show an inline confirmation message without page reload.
-- Never leave TODOs, placeholders, or "remaining code" comments.`;
+ if(!response.ok){
+  throw new Error(data?.error?.message || "Automatic repair failed.");
+ }
+
+ const raw = data?.candidates?.[0]?.content?.parts
+  ?.map(p=>p.text || "").join("\n");
+
+ if(!raw){
+  throw new Error("Repair returned no code.");
+ }
+
+ return parseProject(raw);
 }
 
-/* =========================
-   GENERATE
-========================= */
+/* ==========================
+FILE EXPLORER
+========================== */
 
-async function generate() {
-  const key = getKey();
-  const prompt = $("prompt").value.trim();
+function renderFileList(){
 
-  if (!key) {
-    toast("Enter and save your Gemini API key.");
-    return;
+ const list = $("fileList");
+ list.innerHTML = "";
+
+ const names = Object.keys(projectFiles).sort();
+
+ $("count").textContent = names.length+" files";
+
+ if(!names.length){
+  list.textContent = "No files.";
+  return;
+ }
+
+ names.forEach(name=>{
+
+  const button = document.createElement("button");
+  button.className = "fileItem";
+  button.textContent =
+   (name.endsWith(".html") ? "🌐 " :
+    name.endsWith(".css") ? "🎨 " :
+    name.endsWith(".js") ? "📜 " :
+    name.endsWith(".svg") ? "🖼 " : "📄 ")
+   + name;
+
+  if(name === selectedFile){
+   button.classList.add("active");
   }
 
-  if (!prompt) {
-    toast("Describe your website first.");
-    return;
+  button.addEventListener("click",()=>{
+   selectedFile = name;
+   showFile(name);
+   renderFileList();
+  });
+
+  list.appendChild(button);
+
+ });
+
+}
+
+function showFile(name){
+
+ if(!projectFiles[name]) return;
+
+ $("selectedName").textContent = "📄 "+name;
+ $("output").textContent = projectFiles[name];
+
+}
+
+/* ==========================
+PREVIEW BUILDER
+========================== */
+
+function releasePreviewUrls(){
+
+ Object.values(previewUrls).forEach(url=>{
+  URL.revokeObjectURL(url);
+ });
+
+ previewUrls = {};
+}
+
+function getMime(path){
+
+ const ext = path.split(".").pop().toLowerCase();
+
+ const types = {
+  html:"text/html",
+  css:"text/css",
+  js:"text/javascript",
+  svg:"image/svg+xml",
+  png:"image/png",
+  jpg:"image/jpeg",
+  jpeg:"image/jpeg",
+  webp:"image/webp",
+  gif:"image/gif",
+  json:"application/json",
+  woff:"font/woff",
+  woff2:"font/woff2"
+ };
+
+ return types[ext] || "application/octet-stream";
+}
+
+function resolvePath(base,path){
+
+ const parts = base.split("/");
+ parts.pop();
+
+ path.split("/").forEach(p=>{
+  if(p === "..") parts.pop();
+  else if(p !== "." && p !== "") parts.push(p);
+ });
+
+ return parts.join("/");
+}
+
+function createPreview(){
+
+ releasePreviewUrls();
+
+ const names = Object.keys(projectFiles);
+
+ // Create asset URLs first.
+ names.forEach(name=>{
+
+  if(name.endsWith(".html") ||
+     name.endsWith(".css") ||
+     name.endsWith(".js")) return;
+
+  const blob = new Blob(
+   [projectFiles[name]],
+   {type:getMime(name)}
+  );
+
+  previewUrls[name] = URL.createObjectURL(blob);
+
+ });
+
+ // Create CSS and JS URLs.
+ names.forEach(name=>{
+
+  if(!name.endsWith(".css") && !name.endsWith(".js")) return;
+
+  let content = projectFiles[name];
+
+  // Rewrite local CSS url() assets.
+  if(name.endsWith(".css")){
+
+   content = content.replace(
+    /url\(\s*(['"]?)(?!https?:|data:|blob:|#)([^'")]+)\1\s*\)/gi,
+    (match,quote,path)=>{
+
+     const clean = path.split("?")[0].split("#")[0].trim();
+     const resolved = resolvePath(name,clean);
+
+     if(previewUrls[resolved]){
+      return "url('"+previewUrls[resolved]+"')";
+     }
+
+     return match;
+    }
+   );
+
   }
 
-  lastPrompt = prompt;
+  const blob = new Blob(
+   [content],
+   {type:getMime(name)}
+  );
 
-  const btn = $("generate");
-  btn.disabled = true;
-  btn.textContent = "🤖 Designing...";
-  setStatus("AI is generating multi-file website...");
+  previewUrls[name] = URL.createObjectURL(blob);
 
-  try {
-    const url =
-      "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" +
-      MODEL +
-      ":generateContent?key=" +
-      encodeURIComponent(key);
+ });
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: buildPrompt(prompt)
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.65,
-          responseMimeType: "application/json"
-        }
-      })
-    });
+ // Create HTML page URLs.
+ names.filter(n=>n.endsWith(".html")).forEach(name=>{
 
-    const data = await response.json();
+  let html = projectFiles[name];
 
-    if (!response.ok) {
-      throw new Error(data?.error?.message || "Gemini API request failed.");
+  // Rewrite relative page, CSS and JS paths.
+  html = html.replace(
+   /\b(href|src)=("|')([^"']+)\2/gi,
+   (match,attr,quote,path)=>{
+
+    const value = path.trim();
+
+    if(
+     value.startsWith("#") ||
+     value.startsWith("http:") ||
+     value.startsWith("https:") ||
+     value.startsWith("data:") ||
+     value.startsWith("blob:") ||
+     value.startsWith("mailto:") ||
+     value.startsWith("tel:") ||
+     value.startsWith("javascript:")
+    ){
+     return match;
     }
 
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      throw new Error("Gemini returned no website.");
+    const clean = value.split("?")[0].split("#")[0];
+    const suffix = value.substring(clean.length);
+    const resolved = resolvePath(name,clean);
+
+    if(previewUrls[resolved]){
+     return attr+"="+quote+previewUrls[resolved]+quote;
     }
 
-    const files = parseMultiFileResponse(text, prompt);
-    if (!/<!doctype\s+html/i.test(files.html) || !/<\/html>/i.test(files.html)) {
-      throw new Error("Gemini returned incomplete HTML. Try Regenerate.");
+    if(resolved === "index.html"){
+     return attr+"="+quote+(previewUrls["index.html"]||"#")+quote;
     }
 
-    showProject(files);
-    setStatus("✅ Multi-file website generated successfully.", "ok");
-    toast("Multi-file website ready!");
-  } catch (error) {
-    console.error(error);
-    setStatus("❌ " + error.message, "err");
-    toast("Generation failed.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "✨ Generate Website";
-  }
+    return match;
+   }
+  );
+
+  // Gracefully handle broken images.
+  const fallback = `
+   <style>
+   img{background:linear-gradient(135deg,#171923,#34384a)}
+   img.image-failed{visibility:hidden}
+   </style>
+   <script>
+   document.addEventListener("error",function(e){
+    if(e.target && e.target.tagName==="IMG"){
+     e.target.classList.add("image-failed");
+     e.target.alt="";
+    }
+   },true);
+   <\/script>
+  `;
+
+  html = html.replace(
+   /<\/head>/i,
+   fallback+"</head>"
+  );
+
+  const blob = new Blob(
+   [html],
+   {type:"text/html"}
+  );
+
+  previewUrls[name] = URL.createObjectURL(blob);
+
+ });
+
 }
 
-/* =========================
-   COPY ACTIVE FILE
-========================= */
+async function showWebsite(){
 
-async function copyActiveFile() {
-  const content = generatedFiles[activeFileTab];
-  if (!content) {
-    toast("Generate a website first.");
-    return;
-  }
+ if(!projectFiles["index.html"]){
+  throw new Error("No homepage available.");
+ }
 
-  try {
-    await navigator.clipboard.writeText(content);
-  } catch (e) {
-    const box = document.createElement("textarea");
-    box.value = content;
-    document.body.appendChild(box);
-    box.select();
-    document.execCommand("copy");
-    box.remove();
-  }
+ createPreview();
 
-  toast(`✅ Copied ${activeFileTab} content.`);
+ $("empty").style.display = "none";
+ $("preview").style.display = "block";
+
+ $("preview").src = previewUrls["index.html"];
+
 }
 
-/* =========================
-   DOWNLOAD MULTI-FILE ZIP
-========================= */
+/* ==========================
+PAGE PREVIEW
+========================== */
 
-async function downloadZip() {
-  if (!generatedFiles.html) {
-    toast("Generate a website first.");
-    return;
-  }
+function previewSelected(){
 
-  if (typeof JSZip === "undefined") {
-    toast("JSZip failed to load. Check internet connection.");
-    return;
-  }
+ if(!selectedFile || !selectedFile.endsWith(".html")){
+  toast("Select an HTML page first.");
+  return;
+ }
+
+ if(!previewUrls[selectedFile]){
+  createPreview();
+ }
+
+ $("preview").src = previewUrls[selectedFile];
+
+ toast("Page preview loaded.");
+}
+
+/* ==========================
+COPY FILE
+========================== */
+
+async function copySelected(){
+
+ if(!selectedFile || !projectFiles[selectedFile]){
+  toast("Select a file first.");
+  return;
+ }
+
+ try{
+  await navigator.clipboard.writeText(
+   projectFiles[selectedFile]
+  );
+  toast("File copied.");
+ }catch(e){
+  toast("Clipboard permission unavailable.");
+ }
+
+}
+
+/* ==========================
+DOWNLOAD SINGLE FILE
+========================== */
+
+function downloadSelected(){
+
+ if(!selectedFile || !projectFiles[selectedFile]){
+  toast("Select a file first.");
+  return;
+ }
+
+ downloadBlob(
+  projectFiles[selectedFile],
+  selectedFile,
+  getMime(selectedFile)
+ );
+
+}
+
+function downloadBlob(content,name,type){
+
+ const blob = new Blob([content],{type});
+ const url = URL.createObjectURL(blob);
+
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = name.split("/").pop();
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+
+}
+
+/* ==========================
+DOWNLOAD COMPLETE ZIP
+========================== */
+
+async function downloadZip(){
+
+ if(!Object.keys(projectFiles).length){
+  toast("Generate a website first.");
+  return;
+ }
+
+ if(typeof JSZip === "undefined"){
+  toast("ZIP library unavailable. Check internet.");
+  return;
+ }
+
+ const btn = $("downloadZip");
+ btn.disabled = true;
+ btn.textContent = "Creating ZIP...";
+
+ try{
 
   const zip = new JSZip();
-  const root = zip.folder("forgeai-website");
 
-  root.file("index.html", generatedFiles.html);
-  root.file("css/styles.css", generatedFiles.css || "/* Styles */\n");
-  root.file("js/main.js", generatedFiles.js || "// Scripts\n");
-  root.file("README.md", generatedFiles.readme || buildReadme(generatedFiles, lastPrompt));
-
-  // Create assets/images folder with a placeholder SVG for each referenced asset/images/* file
-  const imagesFolder = root.folder("assets/images");
-  imagesFolder.file(".gitkeep", "");
-
-  const imgs = extractImageList(generatedFiles.html);
-  const seenNames = new Set();
-  for (const img of imgs) {
-    const match = img.src.match(/^\.?\/?assets\/images\/([^?#]+)/i);
-    if (match) {
-      const fileName = match[1].trim();
-      if (fileName && !seenNames.has(fileName)) {
-        seenNames.add(fileName);
-        const label = fileName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-        const svgContent = decodeURIComponent(createFallbackDataUri(label).split(",")[1] || "");
-        imagesFolder.file(`${fileName}.placeholder.svg`, svgContent);
-      }
-    }
-  }
-
-  const blob = await zip.generateAsync({ type: "blob" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "forgeai-website.zip";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1500);
-
-  toast("✅ Multi-file ZIP downloaded.");
-}
-
-/* =========================
-   NEW TAB
-========================= */
-
-function openNewTab() {
-  if (!generatedFiles.html) {
-    toast("Generate a website first.");
-    return;
-  }
-
-  const previewHtml = buildStandalonePreviewHTML(generatedFiles);
-  const blob = new Blob([previewHtml], { type: "text/html" });
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, "_blank");
-
-  if (!win) {
-    URL.revokeObjectURL(url);
-    toast("Allow popups and try again.");
-    return;
-  }
-
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 60000);
-}
-
-/* =========================
-   FULLSCREEN
-========================= */
-
-function openFullscreen() {
-  if (!generatedFiles.html) {
-    toast("Generate a website first.");
-    return;
-  }
-
-  $("modalFrame").srcdoc = buildStandalonePreviewHTML(generatedFiles);
-  $("modal").classList.add("open");
-  document.body.style.overflow = "hidden";
-}
-
-function closeFullscreen() {
-  $("modal").classList.remove("open");
-  $("modalFrame").srcdoc = "";
-  document.body.style.overflow = "";
-}
-
-/* =========================
-   FILE TABS & DEVICE SWITCHER
-========================= */
-
-document.querySelectorAll(".fileTab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".fileTab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    activeFileTab = tab.dataset.file;
-    renderActiveCodeTab();
+  Object.entries(projectFiles).forEach(([name,content])=>{
+   zip.file(name,content);
   });
+
+  const blob = await zip.generateAsync({
+   type:"blob",
+   compression:"DEFLATE",
+   compressionOptions:{level:6}
+  });
+
+  downloadBlob(
+   blob,
+   "forgeai-website-project.zip",
+   "application/zip"
+  );
+
+  toast("Complete project ZIP downloaded!");
+
+ }catch(error){
+
+  console.error(error);
+  toast("ZIP creation failed.");
+
+ }finally{
+
+  btn.disabled = false;
+  btn.textContent = "📦 Download ZIP";
+
+ }
+
+}
+
+/* ==========================
+FULLSCREEN
+========================== */
+
+function openFullscreen(){
+
+ if(!previewUrls["index.html"]){
+  toast("Generate a website first.");
+  return;
+ }
+
+ $("modalFrame").src = previewUrls["index.html"];
+ $("modal").classList.add("open");
+ document.body.style.overflow = "hidden";
+
+}
+
+function closeFullscreen(){
+
+ $("modal").classList.remove("open");
+ $("modalFrame").src = "about:blank";
+ document.body.style.overflow = "";
+
+}
+
+/* ==========================
+NEW TAB
+========================== */
+
+function openNewTab(){
+
+ if(!previewUrls["index.html"]){
+  toast("Generate a website first.");
+  return;
+ }
+
+ const win = window.open(
+  previewUrls["index.html"],
+  "_blank"
+ );
+
+ if(!win){
+  toast("Allow popups and try again.");
+ }
+
+}
+
+/* ==========================
+DEVICE SWITCHER
+========================== */
+
+document.querySelectorAll(".device").forEach(button=>{
+
+ button.addEventListener("click",()=>{
+
+  document.querySelectorAll(".device").forEach(b=>{
+   b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  $("previewDevice").style.width = button.dataset.width;
+
+ });
+
 });
 
-document.querySelectorAll(".device").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".device").forEach(btn => {
-      btn.classList.remove("active");
-    });
-    button.classList.add("active");
-    $("previewDevice").style.width = button.dataset.width;
-    $("previewArea").style.alignItems = "flex-start";
-  });
+/* ==========================
+EVENT LISTENERS
+========================== */
+
+$("save").addEventListener("click",saveKey);
+$("clear").addEventListener("click",clearKey);
+$("generate").addEventListener("click",generate);
+
+$("regenerate").addEventListener("click",()=>{
+ if(!lastPrompt){
+  toast("Generate a website first.");
+  return;
+ }
+ $("prompt").value = lastPrompt;
+ generate();
 });
 
-/* =========================
-   EVENTS
-========================= */
+$("downloadZip").addEventListener("click",downloadZip);
+$("downloadFile").addEventListener("click",downloadSelected);
+$("downloadSelected").addEventListener("click",downloadSelected);
 
-$("save").addEventListener("click", saveKey);
-$("clear").addEventListener("click", clearKey);
-$("generate").addEventListener("click", generate);
-$("copy").addEventListener("click", copyActiveFile);
-$("download").addEventListener("click", downloadZip);
-$("regenerate").addEventListener("click", () => {
-  if (!lastPrompt) {
-    toast("Generate a website first.");
-    return;
-  }
+$("copy").addEventListener("click",copySelected);
+$("copyFile").addEventListener("click",copySelected);
+
+$("previewPage").addEventListener("click",previewSelected);
+
+$("fullscreen").addEventListener("click",openFullscreen);
+$("newtab").addEventListener("click",openNewTab);
+$("close").addEventListener("click",closeFullscreen);
+
+document.addEventListener("keydown",event=>{
+ if(event.key === "Escape"){
+  closeFullscreen();
+ }
+});
+
+$("prompt").addEventListener("keydown",event=>{
+ if((event.ctrlKey || event.metaKey) && event.key === "Enter"){
   generate();
-});
-$("fullscreen").addEventListener("click", openFullscreen);
-$("newtab").addEventListener("click", openNewTab);
-$("modalTab").addEventListener("click", openNewTab);
-$("close").addEventListener("click", closeFullscreen);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeFullscreen();
-  }
+ }
 });
 
-$("prompt").addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-    generate();
-  }
-});
-
-/* =========================
-   START
-========================= */
+/* ==========================
+START
+========================== */
 
 loadKey();
-console.log("ForgeAI multi-file builder loaded successfully.");
+
+console.log("ForgeAI 2.0 Multi-file Builder Ready.");
+
 </script>
 </body>
 </html>
